@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reporte Diario - DAC</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #222; min-height: 100vh; padding: 14px; }
+
+.app-header {
+  background: #1a1a2e; color: #fff;
+  border-radius: 16px; padding: 16px; margin-bottom: 16px;
+}
+.app-header h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.app-header p { font-size: 12px; color: #aac4e8; line-height: 1.5; }
+
+.form-card {
+  background: #fff; border-radius: 16px;
+  padding: 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.form-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: #1a1a2e; }
+
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; display: block; }
+
+select {
+  width: 100%; padding: 13px 14px; border: 1.5px solid #dde3ec;
+  border-radius: 10px; font-size: 15px; color: #222; background: #fff; outline: none;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+select:focus { border-color: #1a1a2e; }
+
+.stepper-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #f8fafc; border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 10px; border: 1.5px solid #e8edf3;
+}
+.stepper-info { }
+.stepper-label { font-size: 14px; font-weight: 600; color: #333; }
+.stepper-sub { font-size: 11px; color: #999; margin-top: 2px; }
+.stepper-controls { display: flex; align-items: center; }
+.btn-s {
+  width: 38px; height: 38px; border: 1.5px solid #dde3ec;
+  background: #fff; font-size: 24px; font-weight: 300;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: #333; user-select: none; line-height: 1;
+}
+.btn-s:first-child { border-radius: 10px 0 0 10px; }
+.btn-s:last-child { border-radius: 0 10px 10px 0; }
+.btn-s:active { background: #e8edf3; }
+.stepper-val {
+  width: 54px; height: 38px; border: 1.5px solid #dde3ec;
+  border-left: none; border-right: none;
+  font-size: 20px; font-weight: 700; text-align: center;
+  background: #fff; color: #222; outline: none;
+  -moz-appearance: textfield;
+}
+.stepper-val::-webkit-inner-spin-button,
+.stepper-val::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.preview-box {
+  background: #f4f7fb; border-radius: 12px; padding: 14px;
+  margin-bottom: 14px; display: none;
+}
+.preview-box.vis { display: block; }
+.preview-title { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.preview-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; color: #555; border-bottom: 1px solid #eee; }
+.preview-row:last-child { border-bottom: none; font-weight: 700; color: #222; font-size: 15px; padding-top: 8px; }
+
+.submit-btn {
+  width: 100%; padding: 16px; background: #1a1a2e; color: #fff;
+  border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.3px; transition: opacity 0.2s;
+}
+.submit-btn:active { opacity: 0.85; }
+
+.success-screen {
+  display: none; text-align: center; padding: 30px 20px;
+}
+.success-screen.vis { display: block; }
+.success-icon { font-size: 60px; margin-bottom: 16px; }
+.success-title { font-size: 20px; font-weight: 700; color: #0f6e56; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: #777; margin-bottom: 20px; line-height: 1.6; }
+.success-card {
+  background: #e6f7ee; border: 1px solid #9FE1CB; border-radius: 14px;
+  padding: 16px; margin-bottom: 20px; text-align: left;
+}
+.success-card-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; color: #555; }
+.success-card-row:last-child { font-weight: 700; color: #0f6e56; font-size: 16px; padding-top: 8px; border-top: 1px solid #9FE1CB; margin-top: 4px; }
+.nuevo-btn {
+  width: 100%; padding: 14px; background: #fff; border: 1.5px solid #1a1a2e;
+  border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; color: #1a1a2e;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+    <div>
+      <div style="font-size:11px;color:#aac4e8;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Empresa</div>
+      <div style="font-size:20px;font-weight:700;color:#fff;">Asoc</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:11px;color:#aac4e8;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Directora</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;">Glendy Sarai</div>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">
+    <h1>REPORTE DIARIO DAC</h1>
+    <p>Ingresa tus ventas del día.<br>SIM: L. 10.00 c/u | CELULARES: <span id="header-com-cel">L. 150.00 c/u</span></p>
+  </div>
+  <div style="background:rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;margin-top:10px;border-left:3px solid rgba(255,255,255,0.4);">
+    <div style="font-size:12px;color:#fff;font-style:italic;line-height:1.5;">"Encomienda al Señor tus obras y tus planes se cumplirán"</div>
+    <div style="font-size:11px;color:#aac4e8;margin-top:3px;font-weight:600;">— Proverbios 16:3</div>
+  </div>
+</div>
+
+<div id="form-section">
+  <div class="form-card">
+    <h2>¿QUIÉN ERES?</h2>
+    <div class="form-group">
+      <label class="form-label">INGRESA TU CÓDIGO</label>
+      <div style="position:relative;">
+        <input type="text" id="f-codigo" placeholder="Ej: 55663" maxlength="10"
+          style="width:100%;padding:13px 44px 13px 14px;border:1.5px solid #dde3ec;border-radius:10px;font-size:18px;font-weight:700;color:#1a1a2e;outline:none;letter-spacing:2px;"
+          oninput="buscarCodigo()">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;pointer-events:none;">🔍</span>
+      </div>
+    </div>
+    <div id="vendedora-found" style="display:none;background:#f0fbf6;border-radius:12px;padding:14px 16px;border:2px solid #1D9E75;margin-top:4px;">
+      <div style="font-size:11px;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">VENDEDORA ENCONTRADA</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="v-avatar" style="width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0;"></div>
+        <div>
+          <div id="v-nombre" style="font-size:18px;font-weight:700;color:#1a1a2e;"></div>
+          <div id="v-cod-display" style="font-size:12px;color:#888;margin-top:2px;"></div>
+        </div>
+        <span style="margin-left:auto;font-size:24px;">✅</span>
+      </div>
+    </div>
+    <div id="vendedora-notfound" style="display:none;background:#fff5f5;border-radius:12px;padding:12px 16px;border:2px solid #e24b4a;margin-top:4px;">
+      <div style="font-size:14px;font-weight:600;color:#e24b4a;">❌ Código no encontrado</div>
+      <div style="font-size:12px;color:#888;margin-top:3px;">Verifica tu código e intenta de nuevo</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2>VENTAS DEL DÍA</h2>
+    <div class="stepper-row">
+      <div class="stepper-info">
+        <div class="stepper-label">SIM Cards</div>
+        <div class="stepper-sub">L. 10.00 por SIM vendida</div>
+      </div>
+      <div class="stepper-controls">
+        <button class="btn-s" onclick="stepF('fsim',-1)">−</button>
+        <input type="number" class="stepper-val" id="fsim" value="0" min="0" max="50" oninput="actualizarPreview()">
+        <button class="btn-s" onclick="stepF('fsim',1)">+</button>
+      </div>
+    </div>
+    <!-- PORTABILIDAD -->
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;color:#555;">PORTABILIDAD</span>
+        <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#e6f1fb;color:#185FA5;">L. 50.00 c/u</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:12px;padding:12px 14px;border:1.5px solid #e8edf3;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#333;">Cantidad vendida</div>
+          <div style="font-size:11px;color:#999;margin-top:2px;" id="port-sub-label">L. 50.00 por portabilidad</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button class="btn-s" onclick="stepF('fport',-1)" style="border-radius:8px 0 0 8px;">−</button>
+          <input type="number" class="stepper-val" id="fport" value="0" min="0" max="50" oninput="actualizarPreview()">
+          <button class="btn-s" onclick="stepF('fport',1)" style="border-radius:0 8px 8px 0;">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSPAGO -->
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;color:#555;">POSPAGO</span>
+        <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#fbeaf0;color:#993556;" id="posp-com-tag">L. 300.00 c/u</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:12px;padding:12px 14px;border:1.5px solid #e8edf3;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#333;">Cantidad vendida</div>
+          <div style="font-size:11px;color:#999;margin-top:2px;" id="posp-sub-label">L. 300.00 por pospago</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button class="btn-s" onclick="stepF('fposp',-1)" style="border-radius:8px 0 0 8px;">−</button>
+          <input type="number" class="stepper-val" id="fposp" value="0" min="0" max="50" oninput="actualizarPreview()">
+          <button class="btn-s" onclick="stepF('fposp',1)" style="border-radius:0 8px 8px 0;">+</button>
+        </div>
+      </div>
+      <div id="posp-meta-wrap" style="display:none;margin-top:6px;">
+        <div style="height:6px;background:#e5e9f0;border-radius:3px;overflow:hidden;">
+          <div id="posp-meta-bar" style="height:100%;border-radius:3px;background:#D4537E;width:0%;transition:width 0.3s;"></div>
+        </div>
+        <div style="font-size:10px;color:#999;margin-top:3px;text-align:right;" id="posp-meta-txt"></div>
+      </div>
+    </div>
+
+    <!-- PORTABILIDAD -->
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;color:#555;">PORTABILIDAD</span>
+        <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#e6f1fb;color:#185FA5;">L. 50.00 c/u</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:12px;padding:12px 14px;border:1.5px solid #e8edf3;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#333;">Cantidad vendida</div>
+          <div style="font-size:11px;color:#999;margin-top:2px;">L. 50.00 por portabilidad</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button class="btn-s" onclick="stepF('fport',-1)" style="border-radius:8px 0 0 8px;">−</button>
+          <input type="number" class="stepper-val" id="fport" value="0" min="0" max="50" oninput="actualizarPreview()">
+          <button class="btn-s" onclick="stepF('fport',1)" style="border-radius:0 8px 8px 0;">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSPAGO -->
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;color:#555;">POSPAGO</span>
+        <span id="posp-com-tag" style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#fbeaf0;color:#993556;">L. 300.00 c/u</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:12px;padding:12px 14px;border:1.5px solid #e8edf3;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#333;">Cantidad vendida</div>
+          <div style="font-size:11px;color:#999;margin-top:2px;" id="posp-sub-label">L. 300.00 por pospago</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button class="btn-s" onclick="stepF('fposp',-1)" style="border-radius:8px 0 0 8px;">−</button>
+          <input type="number" class="stepper-val" id="fposp" value="0" min="0" max="50" oninput="actualizarPreview()">
+          <button class="btn-s" onclick="stepF('fposp',1)" style="border-radius:0 8px 8px 0;">+</button>
+        </div>
+      </div>
+      <div id="posp-meta-wrap" style="display:none;margin-top:6px;">
+        <div style="height:6px;background:#e5e9f0;border-radius:3px;overflow:hidden;">
+          <div id="posp-meta-bar" style="height:100%;border-radius:3px;background:#D4537E;width:0%;transition:width 0.3s;"></div>
+        </div>
+        <div style="font-size:10px;color:#999;margin-top:3px;text-align:right;" id="posp-meta-txt"></div>
+      </div>
+    </div>
+
+    <!-- BUSCADOR DE MODELOS -->
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:13px;font-weight:600;color:#555;">CELULARES A CRÉDITO</span><span id="cel-com-tag" style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#faeeda;color:#854F0B;">L. ? / celular</span></div>
+      <div style="position:relative;margin-bottom:8px;">
+        <input type="text" id="cel-busqueda" placeholder="Buscar modelo... ej: A16" oninput="buscarModelo()"
+          style="width:100%;padding:12px 44px 12px 14px;border:1.5px solid #dde3ec;border-radius:10px;font-size:15px;color:#222;outline:none;background:#fff;">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none;">📱</span>
+      </div>
+      <div id="modelo-sugerencias" style="display:none;background:#fff;border:1.5px solid #dde3ec;border-radius:10px;overflow:hidden;margin-bottom:8px;"></div>
+      <div id="modelo-encontrado" style="display:none;background:#f0fbf6;border:2px solid #1D9E75;border-radius:10px;padding:10px 14px;margin-bottom:8px;">
+        <div style="font-size:11px;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.3px;">Celular encontrado ✅</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px;">📱</span>
+            <div>
+              <div id="modelo-nombre" style="font-size:16px;font-weight:700;color:#1a1a2e;"></div>
+              <div id="modelo-comision" style="font-size:12px;color:#888;margin-top:1px;"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <button onclick="stepModelo(-1)" style="width:34px;height:34px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:8px 0 0 8px;cursor:pointer;color:#333;">−</button>
+            <input type="number" id="fcel" value="1" min="1" max="10"
+              style="width:44px;height:34px;border:1.5px solid #dde3ec;border-left:none;border-right:none;font-size:16px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield;" oninput="actualizarPreview()">
+            <button onclick="stepModelo(1)" style="width:34px;height:34px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:0 8px 8px 0;cursor:pointer;color:#333;">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="celulares-lista" style="display:flex;flex-wrap:wrap;gap:6px;min-height:10px;"></div>
+      <button type="button" id="btn-agregar-cel" onclick="agregarCelular()" style="display:none;width:100%;margin-top:8px;padding:10px;background:#1a1a2e;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">+ Agregar celular a la lista</button>
+    </div>
+
+    <!-- RITMO DE META -->
+    <div id="ritmo-box" style="display:none;border-radius:12px;overflow:hidden;margin-bottom:12px;">
+      <div id="ritmo-header" style="padding:10px 14px;font-size:12px;font-weight:700;color:#fff;letter-spacing:0.3px;"></div>
+      <div style="background:#f8fafc;padding:12px 14px;border:1.5px solid #e8edf3;border-top:none;border-radius:0 0 12px 12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #eee;text-align:center;">
+            <div style="font-size:10px;color:#999;margin-bottom:2px;">SIM necesarias hoy</div>
+            <div id="sim-necesarias" style="font-size:22px;font-weight:700;color:#1a1a2e;">0</div>
+            <div id="sim-estado" style="font-size:10px;margin-top:2px;"></div>
+          </div>
+          <div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #eee;text-align:center;">
+            <div style="font-size:10px;color:#999;margin-bottom:2px;">CELULARES necesarios hoy</div>
+            <div id="cel-necesarios" style="font-size:22px;font-weight:700;color:#1a1a2e;">0</div>
+            <div id="cel-estado" style="font-size:10px;margin-top:2px;"></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#777;background:#fff;border-radius:8px;padding:8px 12px;border:1px solid #eee;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>SIM VENDIDAS este mes</span><span id="sim-acum" style="font-weight:700;">0 / 50</span>
+          </div>
+          <div style="height:6px;background:#e5e9f0;border-radius:3px;overflow:hidden;margin-bottom:8px;">
+            <div id="bar-sim-mes" style="height:100%;border-radius:3px;transition:width 0.3s;width:0%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>CELULARES vendidos este mes</span><span id="cel-acum" style="font-weight:700;">0 / 10</span>
+          </div>
+          <div style="height:6px;background:#e5e9f0;border-radius:3px;overflow:hidden;">
+            <div id="bar-cel-mes" style="height:100%;border-radius:3px;transition:width 0.3s;width:0%;"></div>
+          </div>
+        </div>
+        <div id="mensaje-ritmo" style="margin-top:10px;font-size:13px;font-weight:600;text-align:center;padding:8px;border-radius:8px;"></div>
+      </div>
+    </div>
+
+    <div class="preview-box" id="preview">
+      <div class="preview-title">TU COMISIÓN DE HOY</div>
+      <div class="preview-row"><span id="prev-sim-lbl">0 SIM</span><span id="prev-sim-val">L. 0.00</span></div>
+      <div class="preview-row"><span id="prev-cel-lbl">0 celulares</span><span id="prev-cel-val">L. 0.00</span></div>
+      <div class="preview-row" id="prev-port-row" style="display:none;"><span id="prev-port-lbl">0 PORTABILIDAD</span><span id="prev-port-val">L. 0.00</span></div>
+      <div class="preview-row" id="prev-posp-row" style="display:none;"><span id="prev-posp-lbl">0 POSPAGO</span><span id="prev-posp-val">L. 0.00</span></div>
+      <div class="preview-row"><span>Total</span><span id="prev-total">L. 0.00</span></div>
+    </div>
+
+    <button class="submit-btn" onclick="enviar()">Enviar reporte ✓</button>
+  </div>
+</div>
+
+<div class="success-screen" id="success-screen">
+  <div class="success-icon">🎉</div>
+  <div class="success-title">¡Reporte enviado!</div>
+  <div class="success-sub">Tus ventas han sido registradas correctamente.</div>
+  <div class="success-card" id="success-detail"></div>
+  <button class="nuevo-btn" onclick="nuevoReporte()">Registrar otro reporte</button>
+</div>
+
+<script>
+const VENDEDORAS = ['Mall','Eureka','Asoc','Asoc Src'];
+const CODIGOS    = ['54521','54551','41902','42300'];
+const COLORES    = ['#1D9E75','#D4537E','#185FA5','#BA7517'];
+const COM_SIM=10, META_SIM=50, BONO_SIM=10000;
+const COM_CEL_POR_CODIGO = [300, 150, 150, 150]; // Mall=300, Eureka=150, Asoc=150, AsocSrc=150
+const COM_PORT = 50; // PORTABILIDAD igual para todos
+const COM_POSP_POR_CODIGO = [500, 300, 300, 300]; // Mall=500, demás=300
+const META_POSP_POR_CODIGO = [10, 0, 0, 0]; // Solo Mall tiene meta de 10
+const MODELOS = ['Samsung A16','Samsung A17','Samsung A26','Samsung A36','Samsung A56'];
+let celulaesVendidos = []; // [{modelo, cantidad}]
+
+function buscarModelo() {
+  const q = document.getElementById('cel-busqueda').value.trim().toLowerCase();
+  const sugs = document.getElementById('modelo-sugerencias');
+  if (q.length === 0) { sugs.style.display='none'; return; }
+  const filtrados = MODELOS.filter(m => m.toLowerCase().includes(q));
+  if (filtrados.length === 0) { sugs.style.display='none'; return; }
+  sugs.style.display = 'block';
+  sugs.innerHTML = filtrados.map(m => `
+    <div onclick="seleccionarModelo('${m}')"
+      style="padding:12px 14px;font-size:14px;font-weight:600;border-bottom:1px solid #f0f0f0;cursor:pointer;display:flex;align-items:center;gap:10px;"
+      onmouseover="this.style.background='#f4f7fb'" onmouseout="this.style.background='#fff'">
+      <span style="font-size:18px;">📱</span> ${m}
+    </div>`).join('');
+}
+
+function seleccionarModelo(modelo) {
+  document.getElementById('cel-busqueda').value = modelo;
+  document.getElementById('modelo-sugerencias').style.display = 'none';
+  document.getElementById('modelo-nombre').textContent = modelo;
+  const comCelUnit = vendedoraIdx !== -1 ? COM_CEL_POR_CODIGO[vendedoraIdx] : 150;
+  document.getElementById('modelo-comision').textContent = 'Comisión: L. '+comCelUnit+'.00 por unidad';
+  document.getElementById('modelo-encontrado').style.display = 'block';
+  document.getElementById('fcel').value = 1;
+  document.getElementById('btn-agregar-cel').style.display = 'block';
+  actualizarPreview();
+}
+
+function stepModelo(d) {
+  const el = document.getElementById('fcel');
+  el.value = Math.max(1, Math.min(10, (parseInt(el.value)||1)+d));
+  actualizarPreview();
+}
+
+function agregarCelular() {
+  const modelo = document.getElementById('cel-busqueda').value.trim();
+  const cant = parseInt(document.getElementById('fcel').value)||1;
+  if (!modelo || document.getElementById('modelo-encontrado').style.display === 'none') return;
+  const existe = celulaesVendidos.find(c => c.modelo === modelo);
+  if (existe) { existe.cantidad += cant; }
+  else { celulaesVendidos.push({modelo, cantidad: cant}); }
+  document.getElementById('cel-busqueda').value = '';
+  document.getElementById('modelo-encontrado').style.display = 'none';
+  document.getElementById('btn-agregar-cel').style.display = 'none';
+  document.getElementById('fcel').value = 1;
+  renderCELULARESList();
+  actualizarPreview();
+}
+
+function quitarCelular(modelo) {
+  celulaesVendidos = celulaesVendidos.filter(c => c.modelo !== modelo);
+  renderCELULARESList();
+  actualizarPreview();
+}
+
+function renderCELULARESList() {
+  const lista = document.getElementById('celulares-lista');
+  if (celulaesVendidos.length === 0) { lista.innerHTML=''; return; }
+  lista.innerHTML = celulaesVendidos.map(c => `
+    <div style="background:#1a1a2e;color:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;">
+      📱 ${c.modelo} x${c.cantidad}
+      <span onclick="quitarCelular('${c.modelo}')" style="cursor:pointer;opacity:0.7;font-size:15px;">✕</span>
+    </div>`).join('');
+}
+
+function getTotalCelulares() {
+  return celulaesVendidos.reduce((s,c)=>s+c.cantidad,0);
+}
+const STORAGE_KEY = 'dac_reportes_v1';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVPmNW4crpaf_K7ApemxDO6mbuZYRQXtVOuToSPjXbOhY9DXa4kFcm9wfR6081-YSM/exec';
+let vendedoraIdx = -1;
+
+function fmt(n) { return 'L. '+n.toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function iniciales(nombre) {
+  return nombre.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+}
+
+// Calcula días hábiles (lun-sab) restantes en el mes incluyendo hoy
+function diasHabilesRestantes() {
+  const hoy = new Date();
+  const finMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+  let dias = 0;
+  for (let d = new Date(hoy); d <= finMes; d.setDate(d.getDate()+1)) {
+    const dow = d.getDay(); // 0=dom,6=sab
+    if (dow !== 0) dias++; // lun-sab
+  }
+  return Math.max(1, dias);
+}
+
+function diasHabilesTotalesMes() {
+  const hoy = new Date();
+  const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  const fin = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+  let dias = 0;
+  for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate()+1)) {
+    if (d.getDay() !== 0) dias++;
+  }
+  return dias;
+}
+
+function getAcumuladoMes(idx) {
+  const reportes = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  const hoy = new Date();
+  const mes = hoy.getMonth(), anio = hoy.getFullYear();
+  const misMes = reportes.filter(r => {
+    if (r.vendedoraIdx !== idx) return false;
+    // fecha guardada como string local, comparar por mes/año
+    const partes = r.fecha.split('/');
+    if (partes.length === 3) {
+      const rMes = parseInt(partes[1])-1, rAnio = parseInt(partes[2]);
+      return rMes === mes && rAnio === anio;
+    }
+    return false;
+  });
+  return {
+    sim: misMes.reduce((s,r)=>s+r.sim,0),
+    cel: misMes.reduce((s,r)=>s+r.cel,0)
+  };
+}
+
+function mostrarRitmo(idx) {
+  const color = COLORES[idx];
+  const acum = getAcumuladoMes(idx);
+  const diasRestantes = diasHabilesRestantes();
+
+  const simFalta = Math.max(0, META_SIM - acum.sim);
+  const celFalta = Math.max(0, META_CEL - acum.cel);
+
+  const simDia = Math.ceil(simFalta / diasRestantes);
+  const celDia = Math.ceil(celFalta / diasRestantes);
+
+  // Estado SIM
+  const diasTotal = diasHabilesTotalesMes();
+  const diasTranscurridos = diasTotal - diasRestantes + 1;
+  const simEsperadas = Math.floor((diasTranscurridos / diasTotal) * META_SIM);
+  const diferenciaSim = acum.sim - simEsperadas;
+  const diferenciaCel = acum.cel - Math.floor((diasTranscurridos/diasTotal)*META_CEL);
+
+  // Header color según ritmo
+  let headerColor, headerTxt, mensaje, mensajeColor, mensajeBg;
+  if (simFalta === 0 && celFalta === 0) {
+    headerColor='#1D9E75'; headerTxt='🎉 ¡Meta del mes completada!';
+    mensaje='¡Felicidades! Lograste tu meta mensual.'; mensajeColor='#0f6e56'; mensajeBg='#e6f7ee';
+  } else if (diferenciaSim < -5) {
+    headerColor='#e24b4a'; headerTxt='⚠️ Ritmo por debajo de la meta';
+    mensaje=`Vas ${Math.abs(diferenciaSim)} SIM atrás del ritmo. ¡A acelerar!`; mensajeColor='#a32d2d'; mensajeBg='#fcebeb';
+  } else if (diferenciaSim >= 0) {
+    headerColor='#1D9E75'; headerTxt='✅ Vas en buen ritmo';
+    mensaje=`Vas ${diferenciaSim} SIM adelante del ritmo. ¡Sigue así!`; mensajeColor='#0f6e56'; mensajeBg='#e6f7ee';
+  } else {
+    headerColor='#BA7517'; headerTxt='📊 Ritmo ajustado';
+    mensaje='Estás cerca del ritmo. Un poco más de esfuerzo hoy.'; mensajeColor='#854F0B'; mensajeBg='#faeeda';
+  }
+
+  document.getElementById('ritmo-box').style.display = 'block';
+  document.getElementById('ritmo-header').style.background = headerColor;
+  document.getElementById('ritmo-header').textContent = headerTxt;
+
+  document.getElementById('sim-necesarias').textContent = simFalta === 0 ? '✓' : simDia;
+  document.getElementById('sim-necesarias').style.color = simFalta===0?'#1D9E75':color;
+  document.getElementById('sim-estado').textContent = simFalta===0?'¡Meta lograda!':`Faltan ${simFalta} SIM`;
+  document.getElementById('sim-estado').style.color = simFalta===0?'#1D9E75':'#888';
+
+  document.getElementById('cel-necesarios').textContent = celFalta === 0 ? '✓' : celDia;
+  document.getElementById('cel-necesarios').style.color = celFalta===0?'#1D9E75':color;
+  document.getElementById('cel-estado').textContent = celFalta===0?'¡Meta lograda!':`Faltan ${celFalta} cel.`;
+  document.getElementById('cel-estado').style.color = celFalta===0?'#1D9E75':'#888';
+
+  document.getElementById('sim-acum').textContent = acum.sim+' / '+META_SIM;
+  document.getElementById('cel-acum').textContent = acum.cel+' / '+META_CEL;
+
+  const pSim = Math.min(100,Math.round(acum.sim/META_SIM*100));
+  const pCel = Math.min(100,Math.round(acum.cel/META_CEL*100));
+  document.getElementById('bar-sim-mes').style.width = pSim+'%';
+  document.getElementById('bar-sim-mes').style.background = color;
+  document.getElementById('bar-cel-mes').style.width = pCel+'%';
+  document.getElementById('bar-cel-mes').style.background = color;
+
+  document.getElementById('mensaje-ritmo').textContent = mensaje;
+  document.getElementById('mensaje-ritmo').style.color = mensajeColor;
+  document.getElementById('mensaje-ritmo').style.background = mensajeBg;
+}
+
+function buscarCodigo() {
+  const codigo = document.getElementById('f-codigo').value.trim();
+  const idx = CODIGOS.indexOf(codigo);
+  const found = document.getElementById('vendedora-found');
+  const notfound = document.getElementById('vendedora-notfound');
+
+  if (codigo.length === 0) {
+    found.style.display = 'none';
+    notfound.style.display = 'none';
+    document.getElementById('ritmo-box').style.display = 'none';
+    document.getElementById('cel-com-tag').textContent = 'L. ? / celular';
+    document.getElementById('header-com-cel').textContent = 'L. 150.00 c/u';
+    document.getElementById('posp-com-tag').textContent = 'L. 300.00 c/u';
+    document.getElementById('posp-sub-label').textContent = 'L. 300.00 por pospago';
+    document.getElementById('posp-meta-wrap').style.display = 'none';
+    vendedoraIdx = -1;
+    actualizarPreview();
+    return;
+  }
+
+  if (idx !== -1) {
+    vendedoraIdx = idx;
+    document.getElementById('v-avatar').style.background = COLORES[idx];
+    document.getElementById('v-avatar').textContent = iniciales(VENDEDORAS[idx]);
+    document.getElementById('v-nombre').textContent = VENDEDORAS[idx];
+    document.getElementById('v-cod-display').textContent = 'Código: ' + CODIGOS[idx];
+    found.style.display = 'block';
+    notfound.style.display = 'none';
+    const comTag = document.getElementById('cel-com-tag');
+    comTag.textContent = 'L. '+COM_CEL_POR_CODIGO[idx]+'.00 / celular';
+    comTag.style.background = idx===0?'#e1f5ee':'#faeeda';
+    comTag.style.color = idx===0?'#0f6e56':'#854F0B';
+    document.getElementById('header-com-cel').textContent = 'L. '+COM_CEL_POR_CODIGO[idx]+'.00 c/u';
+    const pospCom = COM_POSP_POR_CODIGO[idx];
+    document.getElementById('posp-com-tag').textContent = 'L. '+pospCom+'.00 c/u';
+    document.getElementById('posp-sub-label').textContent = 'L. '+pospCom+'.00 por pospago';
+    if (META_POSP_POR_CODIGO[idx] > 0) {
+      document.getElementById('posp-meta-wrap').style.display = 'block';
+    } else {
+      document.getElementById('posp-meta-wrap').style.display = 'none';
+    }
+    mostrarRitmo(idx);
+  } else {
+    vendedoraIdx = -1;
+    found.style.display = 'none';
+    document.getElementById('ritmo-box').style.display = 'none';
+    notfound.style.display = codigo.length >= 4 ? 'block' : 'none';
+  }
+  actualizarPreview();
+}
+
+function stepF(id, d) {
+  const el = document.getElementById(id);
+  const max = id==='fsim' ? META_SIM : 50;
+  el.value = Math.max(0, Math.min(max, (parseInt(el.value)||0)+d));
+  actualizarPreview();
+}
+
+function actualizarPreview() {
+  const sim = parseInt(document.getElementById('fsim').value)||0;
+  const port = parseInt(document.getElementById('fport').value)||0;
+  const posp = parseInt(document.getElementById('fposp').value)||0;
+  const totalCel = getTotalCelulares();
+  const comSim = sim * COM_SIM;
+  const comCelUnit = vendedoraIdx !== -1 ? COM_CEL_POR_CODIGO[vendedoraIdx] : 150;
+  const comCel = totalCel * comCelUnit;
+  const comPort = port * COM_PORT;
+  const comPospUnit = vendedoraIdx !== -1 ? COM_POSP_POR_CODIGO[vendedoraIdx] : 300;
+  const comPosp = posp * comPospUnit;
+  const total = comSim + comCel + comPort + comPosp;
+
+  // Update pospago meta bar if Mall
+  if (vendedoraIdx === 0) {
+    const metaPosp = META_POSP_POR_CODIGO[0];
+    const pct = Math.min(100, Math.round(posp/metaPosp*100));
+    document.getElementById('posp-meta-bar').style.width = pct+'%';
+    document.getElementById('posp-meta-txt').textContent = posp+' / '+metaPosp+' meta pospago ('+pct+'%)';
+  }
+
+  if (vendedoraIdx !== -1 && (sim > 0 || totalCel > 0 || port > 0 || posp > 0)) {
+    document.getElementById('preview').classList.add('vis');
+    document.getElementById('prev-sim-lbl').textContent = sim+' SIM';
+    document.getElementById('prev-sim-val').textContent = fmt(comSim);
+    document.getElementById('prev-cel-lbl').textContent = totalCel > 0 ? totalCel+' cel. (L.'+comCelUnit+' c/u)' : '0 celulares';
+    document.getElementById('prev-cel-val').textContent = fmt(comCel);
+    if (port > 0) {
+      document.getElementById('prev-port-row').style.display = 'flex';
+      document.getElementById('prev-port-lbl').textContent = port+' PORTABILIDAD';
+      document.getElementById('prev-port-val').textContent = fmt(comPort);
+    } else { document.getElementById('prev-port-row').style.display = 'none'; }
+    if (posp > 0) {
+      document.getElementById('prev-posp-row').style.display = 'flex';
+      document.getElementById('prev-posp-lbl').textContent = posp+' POSPAGO (L.'+comPospUnit+' c/u)';
+      document.getElementById('prev-posp-val').textContent = fmt(comPosp);
+    } else { document.getElementById('prev-posp-row').style.display = 'none'; }
+    document.getElementById('prev-total').textContent = fmt(total);
+  } else {
+    document.getElementById('preview').classList.remove('vis');
+  }
+}
+
+function enviar() {
+  if (vendedoraIdx === -1) { alert('INGRESA TU CÓDIGO primero'); return; }
+  const sim = parseInt(document.getElementById('fsim').value)||0;
+  const cel = parseInt(document.getElementById('fcel').value)||0;
+  if (sim === 0 && cel === 0) { alert('Ingresa al menos una venta'); return; }
+
+  const comCelUnit = COM_CEL_POR_CODIGO[vendedoraIdx];
+  const port = parseInt(document.getElementById('fport').value)||0;
+  const posp = parseInt(document.getElementById('fposp').value)||0;
+  const comPospUnit = COM_POSP_POR_CODIGO[vendedoraIdx];
+  const totalCel = getTotalCelulares();
+  const reportes = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  const reporte = {
+    id: Date.now(),
+    vendedoraIdx,
+    sim,
+    cel: totalCel,
+    celulares: JSON.parse(JSON.stringify(celulaesVendidos)),
+    port, posp, comPospUnit,
+    comCelUnit,
+    fecha: new Date().toLocaleDateString('es-HN'),
+    hora: new Date().toLocaleTimeString('es-HN',{hour:'2-digit',minute:'2-digit'})
+  };
+  reportes.push(reporte);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reportes));
+
+  const comSim = sim*COM_SIM, comCel = totalCel*comCelUnit;
+  const comPort = port * COM_PORT, comPosp = posp * comPospUnit;
+  const totalCom = comSim + comCel + comPort + comPosp;
+  const modelosStr = celulaesVendidos.map(c=>`${c.modelo} x${c.cantidad}`).join(', ');
+  document.getElementById('success-detail').innerHTML = `
+    <div class="success-card-row"><span>Vendedora</span><span><b>${VENDEDORAS[vendedoraIdx]}</b></span></div>
+    <div class="success-card-row"><span>Código</span><span>${CODIGOS[vendedoraIdx]}</span></div>
+    <div class="success-card-row"><span>Fecha</span><span>${reporte.fecha} ${reporte.hora}</span></div>
+    <div class="success-card-row"><span>${sim} SIM</span><span>${fmt(comSim)}</span></div>
+    ${totalCel>0?`<div class="success-card-row"><span>CELULARES (${modelosStr})</span><span>${fmt(comCel)}</span></div>`:''}
+    ${port>0?`<div class="success-card-row"><span>${port} PORTABILIDAD</span><span>${fmt(comPort)}</span></div>`:''}
+    ${posp>0?`<div class="success-card-row"><span>${posp} POSPAGO</span><span>${fmt(comPosp)}</span></div>`:''}
+    <div class="success-card-row"><span>TOTAL COMISIÓN</span><span>${fmt(totalCom)}</span></div>
+  `;
+  // Enviar a Google Sheets usando form submit (funciona en iPhone Safari)
+  const params = new URLSearchParams({
+    fecha: reporte.fecha,
+    hora: reporte.hora,
+    vendedora: VENDEDORAS[vendedoraIdx],
+    codigo: CODIGOS[vendedoraIdx],
+    sim: sim,
+    port: port,
+    posp: posp,
+    cel: totalCel,
+    celulares: modelosStr,
+    comTotal: totalCom,
+    manual: false
+  });
+  fetch(SCRIPT_URL + '?' + params.toString(), { method: 'GET', mode: 'no-cors' })
+    .catch(e => console.log('Error enviando:', e));
+
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('success-screen').classList.add('vis');
+}
+
+function nuevoReporte() {
+  document.getElementById('fsim').value = 0;
+  document.getElementById('fcel').value = 0;
+  document.getElementById('f-codigo').value = '';
+  document.getElementById('vendedora-found').style.display = 'none';
+  document.getElementById('vendedora-notfound').style.display = 'none';
+  document.getElementById('preview').classList.remove('vis');
+  vendedoraIdx = -1;
+  celulaesVendidos = [];
+  document.getElementById('fport').value = 0;
+  document.getElementById('fposp').value = 0;
+  renderCELULARESList();
+  document.getElementById('cel-busqueda').value='';
+  document.getElementById('modelo-encontrado').style.display='none';
+  document.getElementById('btn-agregar-cel').style.display='none';
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('success-screen').classList.remove('vis');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Panel de Control - DAC</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #222; min-height: 100vh; }
+
+.nav-tabs {
+  display: flex; background: #1a1a2e; padding: 10px 12px 0;
+  position: sticky; top: 0; z-index: 100;
+}
+.tab-btn {
+  flex: 1; padding: 10px 8px; border: none; background: transparent;
+  color: #aac4e8; font-size: 13px; font-weight: 600; cursor: pointer;
+  border-radius: 10px 10px 0 0; transition: all 0.2s;
+}
+.tab-btn.active { background: #f0f4f8; color: #1a1a2e; }
+
+.page { display: none; padding: 14px; }
+.page.active { display: block; }
+
+.app-header {
+  background: #1a1a2e; color: #fff;
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+}
+.app-header h1 { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.app-header p { font-size: 11px; color: #aac4e8; line-height: 1.5; }
+
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap input {
+  width: 100%; padding: 13px 16px 13px 44px;
+  border: 1.5px solid #dde3ec; border-radius: 12px;
+  font-size: 15px; background: #fff; color: #222; outline: none;
+}
+.search-wrap input:focus { border-color: #1a1a2e; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
+.search-clear {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: #e0e5ee; border: none; border-radius: 50%;
+  width: 26px; height: 26px; font-size: 14px; cursor: pointer;
+  display: none; align-items: center; justify-content: center; color: #555;
+}
+.search-clear.vis { display: flex; }
+
+.vendedora-card {
+  background: #fff; border-radius: 16px; margin-bottom: 14px; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.vendedora-card.hidden { display: none; }
+.v-header-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px 10px;
+}
+.v-name { font-size: 16px; font-weight: 700; }
+.v-codigo { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 10px; }
+.mini-card { background: #f4f7fb; border-radius: 10px; padding: 10px 12px; }
+.mini-label { font-size: 11px; color: #888; margin-bottom: 3px; }
+.mini-value { font-size: 20px; font-weight: 700; }
+.mini-sub { font-size: 10px; color: #aaa; }
+
+.progress-wrap { padding: 0 12px 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-bottom: 4px; }
+.progress-bg { height: 10px; background: #e5e9f0; border-radius: 5px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+
+.bono-badge {
+  display: none; margin: 0 12px 10px; padding: 8px 14px;
+  background: #e6f7ee; color: #0f6e56; border-radius: 10px;
+  font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #9FE1CB;
+}
+.bono-badge.vis { display: block; }
+
+.total-destacado {
+  padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+}
+.td-label { font-size: 12px; color: #fff; opacity: 0.8; margin-bottom: 3px; }
+.td-value { font-size: 26px; font-weight: 700; color: #fff; }
+.td-right { text-align: right; }
+.td-sub { font-size: 11px; color: #fff; opacity: 0.75; margin-bottom: 2px; }
+.td-breakdown { font-size: 12px; font-weight: 600; color: #fff; }
+
+.resumen-section {
+  background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.resumen-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.rank-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+}
+.rank-item:last-child { border-bottom: none; }
+.rank-num { font-size: 20px; width: 32px; text-align: center; }
+.rank-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.rank-info { flex: 1; }
+.rank-name { font-size: 14px; font-weight: 700; }
+.rank-detail { font-size: 11px; color: #999; margin-top: 1px; }
+.rank-total { font-size: 16px; font-weight: 700; }
+
+.total-section {
+  background: #1a1a2e; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.total-section h2 { font-size: 14px; font-weight: 600; color: #aac4e8; margin-bottom: 12px; }
+.total-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 7px 0; border-bottom: 1px solid #2e2e4a; color: #bbb;
+}
+.total-row:last-child { border-bottom: none; font-size: 17px; font-weight: 700; color: #fff; padding-top: 12px; }
+
+.historial-section {
+  background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.historial-section h2 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.historial-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px;
+}
+.historial-item:last-child { border-bottom: none; }
+.hist-name { font-weight: 700; }
+.hist-date { font-size: 11px; color: #aaa; }
+.hist-vals { font-size: 12px; color: #888; text-align: right; }
+.hist-monto { font-size: 13px; font-weight: 700; text-align: right; }
+.hist-delete {
+  background: none; border: none; color: #e24b4a;
+  font-size: 16px; cursor: pointer; padding: 4px 8px; margin-left: 4px;
+}
+.no-data { text-align: center; padding: 20px; color: #aaa; font-size: 14px; }
+
+.refresh-btn {
+  width: 100%; padding: 13px; background: #1a1a2e; color: #fff;
+  border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+  cursor: pointer; margin-bottom: 10px;
+}
+.clear-btn {
+  width: 100%; padding: 13px; background: #fff; border: 1.5px solid #e24b4a;
+  border-radius: 12px; font-size: 14px; cursor: pointer; color: #e24b4a;
+  font-weight: 600; margin-bottom: 20px;
+}
+.modal-overlay {
+  display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.5); z-index:999; align-items:flex-end; justify-content:center;
+}
+.modal-overlay.vis { display:flex; }
+.modal-box {
+  background:#fff; border-radius:20px 20px 0 0; padding:20px 16px 30px;
+  width:100%; max-width:480px;
+}
+.modal-title { font-size:16px; font-weight:700; margin-bottom:4px; color:#1a1a2e; }
+.modal-sub { font-size:12px; color:#888; margin-bottom:16px; }
+.modal-label { font-size:13px; font-weight:600; color:#555; margin-bottom:6px; display:block; }
+.modal-select {
+  width:100%; padding:12px 14px; border:1.5px solid #dde3ec;
+  border-radius:10px; font-size:15px; color:#222; background:#fff;
+  outline:none; margin-bottom:12px;
+}
+.modal-stepper-row {
+  display:flex; align-items:center; justify-content:space-between;
+  background:#f8fafc; border-radius:10px; padding:10px 14px;
+  border:1.5px solid #e8edf3; margin-bottom:12px;
+}
+.modal-stepper-label { font-size:14px; font-weight:600; color:#333; }
+.modal-stepper-sub { font-size:11px; color:#999; }
+.modal-btn-row { display:flex; gap:10px; margin-top:4px; }
+.modal-cancel { flex:1; padding:13px; background:#fff; border:1.5px solid #ccc; border-radius:12px; font-size:14px; cursor:pointer; color:#555; }
+.modal-submit { flex:2; padding:13px; background:#1a1a2e; border:none; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; color:#fff; }
+.add-venta-btn {
+  width:100%; padding:11px; background:#fff; border:1.5px solid #1a1a2e;
+  border-radius:10px; font-size:13px; font-weight:700; cursor:pointer;
+  color:#1a1a2e; margin-top:8px; margin-bottom:0;
+}
+</style>
+</head>
+<body>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('panel', this)">📊 Panel</button>
+  <button class="tab-btn" onclick="showTab('historial', this)">🕐 Historial</button>
+</div>
+
+<!-- PANEL -->
+<div class="page active" id="page-panel">
+  <div style="padding-top:14px;"></div>
+  <div class="app-header">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+      <div>
+        <div style="font-size:11px;color:#aac4e8;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Empresa</div>
+        <div style="font-size:20px;font-weight:700;color:#fff;">Asoc</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:#aac4e8;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Directora</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;">Glendy Sarai</div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">
+      <h1>PANEL DE CONTROL DAC</h1>
+      <p>RESUMEN DE VENTAS Y COMISIONES DEL EQUIPO</p>
+    </div>
+  <div style="background:rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;margin-top:10px;border-left:3px solid rgba(255,255,255,0.4);">
+    <div style="font-size:12px;color:#fff;font-style:italic;line-height:1.5;">"Encomienda al Señor tus obras y tus planes se cumplirán"</div>
+    <div style="font-size:11px;color:#aac4e8;margin-top:3px;font-weight:600;">— Proverbios 16:3</div>
+  </div>
+  </div>
+  <button class="refresh-btn" onclick="cargarDesdeSheets()">↻ Actualizar datos en tiempo real</button>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="buscador" placeholder="Buscar vendedora o código..." oninput="filtrar()">
+    <button class="search-clear" id="btn-clear" onclick="limpiarBusq()">✕</button>
+  </div>
+  <div id="panel-cards"></div>
+  <div class="resumen-section">
+    <h2>🏆 RANKING DEL EQUIPO</h2>
+    <div id="ranking-list"></div>
+  </div>
+  <div class="total-section">
+    <h2>RESUMEN GENERAL</h2>
+    <div class="total-row"><span>Total SIM VENDIDAS</span><span id="t-sim">0 / 200</span></div>
+    <div class="total-row"><span>COMISIÓN SIM</span><span id="t-comsim">L. 0.00</span></div>
+    <div class="total-row"><span>BONOS SIM</span><span id="t-bonos">L. 0.00</span></div>
+    <div class="total-row"><span>TOTAL CELULARES</span><span id="t-cel">0 / 40</span></div>
+    <div class="total-row"><span>COMISIÓN CELULARES</span><span id="t-comcel">L. 0.00</span></div>
+    <div class="total-row"><span>TOTAL EQUIPO</span><span id="t-total">L. 0.00</span></div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="page" id="page-historial">
+  <div style="padding-top:14px;"></div>
+  <div class="historial-section">
+    <h2>TODOS LOS REGISTROS</h2>
+    <div id="historial-list"><div class="no-data">No hay registros aún</div></div>
+  </div>
+  <button class="clear-btn" onclick="limpiarTodo()">Borrar todos los registros</button>
+</div>
+
+<script>
+const VENDEDORAS = [
+  { nombre: 'Mall', codigo: '54521', color: '#1D9E75', bg: '#e1f5ee', text: '#0f6e56' },
+  { nombre: 'Eureka', codigo: '54551', color: '#D4537E', bg: '#fbeaf0', text: '#993556' },
+  { nombre: 'Asoc', codigo: '41902', color: '#185FA5', bg: '#e6f1fb', text: '#185FA5' },
+  { nombre: 'Asoc Src', codigo: '42300', color: '#BA7517', bg: '#faeeda', text: '#854F0B' },
+];
+const META_SIM=50, META_CEL=10, BONO_SIM=10000, COM_SIM=10;
+const COM_CEL_POR_CODIGO = [300, 150, 150, 150]; // Mall=300, Eureka=150, Asoc=150, AsocSrc=150
+const COM_PORT = 50;
+const COM_POSP_POR_CODIGO = [500, 300, 300, 300]; // Mall=500, demás=300
+const META_POSP = 10; // Solo Mall tiene meta
+const STORAGE_KEY = 'dac_reportes_v1';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVPmNW4crpaf_K7ApemxDO6mbuZYRQXtVOuToSPjXbOhY9DXa4kFcm9wfR6081-YSM/exec';
+const MEDALLAS = ['🥇','🥈','🥉','4°'];
+
+function fmt(n) { return 'L. '+n.toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtS(n) { return 'L. '+Math.round(n).toLocaleString('es-HN'); }
+function getReportes() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); } catch(e) { return []; } }
+function saveReportes(r) { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); }
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'panel') renderPanel();
+  if (tab === 'historial') renderHistorial();
+}
+
+function getTotales() {
+  const reportes = getReportes();
+  return VENDEDORAS.map((v, i) => {
+    const mis = reportes.filter(r => r.vendedoraIdx === i);
+    const sim = mis.reduce((s,r) => s+r.sim, 0);
+    const cel = mis.reduce((s,r) => s+r.cel, 0);
+    const port = mis.reduce((s,r) => s+(r.port||0), 0);
+    const posp = mis.reduce((s,r) => s+(r.posp||0), 0);
+    const comSim = sim*COM_SIM, bono = sim>=META_SIM?BONO_SIM:0;
+    const comCel = cel*COM_CEL_POR_CODIGO[i];
+    const comPort = port*COM_PORT;
+    const comPosp = posp*COM_POSP_POR_CODIGO[i];
+    return { i, ...v, sim, cel, port, posp, comSim, bono, comCel, comPort, comPosp, total: comSim+bono+comCel+comPort+comPosp };
+  });
+}
+
+function diasHabilesRestantes() {
+  const hoy = new Date();
+  const finMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+  let dias = 0;
+  for (let d = new Date(hoy); d <= finMes; d.setDate(d.getDate()+1)) {
+    if (d.getDay() !== 0) dias++;
+  }
+  return Math.max(1, dias);
+}
+
+function calcDia(falta) {
+  const dias = diasHabilesRestantes();
+  return Math.ceil(falta / dias);
+}
+
+function cargarDesdeSheets() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.textContent = '⏳ Cargando...';
+  btn.disabled = true;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+
+  fetch(SCRIPT_URL + '?t=' + Date.now(), { signal: controller.signal })
+    .then(r => r.json())
+    .then(rows => {
+      clearTimeout(timeout);
+      const reportes = [];
+      const NOMBRES = VENDEDORAS.map(v => v.nombre);
+      rows.forEach((row, idx) => {
+        if (!row || row.length < 5) return;
+        if (idx === 0 && typeof row[0] === 'string' && isNaN(Date.parse(row[0]))) return;
+        const vi = NOMBRES.indexOf(row[2]);
+        if (vi === -1) return;
+        reportes.push({
+          id: Date.now() + idx,
+          vendedoraIdx: vi,
+          sim: parseInt(row[4])||0,
+          port: parseInt(row[5])||0,
+          posp: parseInt(row[6])||0,
+          cel: parseInt(row[7])||0,
+          celulares: row[8]||'',
+          comCelUnit: COM_CEL_POR_CODIGO[vi],
+          comPospUnit: COM_POSP_POR_CODIGO[vi],
+          fecha: row[0],
+          hora: row[1],
+          manual: row[10]||false
+        });
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reportes));
+      renderPanel();
+      btn.textContent = '✅ Actualizado — ' + new Date().toLocaleTimeString('es-HN',{hour:'2-digit',minute:'2-digit'});
+      btn.disabled = false;
+      setTimeout(() => { btn.textContent = '↻ Actualizar datos en tiempo real'; }, 3000);
+    })
+    .catch(e => {
+      clearTimeout(timeout);
+      console.log('Error:', e);
+      renderPanel();
+      btn.textContent = e.name === 'AbortError' ? '⚠️ Tiempo agotado — intentar de nuevo' : '⚠️ Error — intentar de nuevo';
+      btn.disabled = false;
+      setTimeout(() => { btn.textContent = '↻ Actualizar datos en tiempo real'; }, 3000);
+    });
+}
+
+function renderPanel() {
+  const datos = getTotales();
+  const container = document.getElementById('panel-cards');
+  container.innerHTML = '';
+  datos.forEach(d => {
+    const pSim = Math.min(100, Math.round(d.sim/META_SIM*100));
+    const pCel = Math.min(100, Math.round(d.cel/META_CEL*100));
+    container.innerHTML += `
+    <div class="vendedora-card" data-search="${d.nombre.toLowerCase()} ${d.codigo}">
+      <div class="v-header-bar">
+        <span class="v-name">${d.nombre}</span>
+        <span class="v-codigo" style="background:${d.bg};color:${d.text};">Cód. ${d.codigo}</span>
+      </div>
+      <div class="grid2">
+        <div class="mini-card"><div class="mini-label">SIM VENDIDAS</div><div class="mini-value">${d.sim}</div><div class="mini-sub">de ${META_SIM} meta</div></div>
+        <div class="mini-card"><div class="mini-label">CELULARES</div><div class="mini-value">${d.cel}</div><div class="mini-sub">de ${META_CEL} meta</div></div>
+        <div class="mini-card"><div class="mini-label">PORTABILIDAD</div><div class="mini-value">${d.port}</div><div class="mini-sub">${fmt(d.comPort)}</div></div>
+        <div class="mini-card"><div class="mini-label">POSPAGO</div><div class="mini-value">${d.posp}</div><div class="mini-sub">${d.i===0?d.posp+'/'+META_POSP+' meta':fmt(d.comPosp)}</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>META SIM</span><span>${pSim}%</span></div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pSim}%;background:${d.color};"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>META CELULARES</span><span>${pCel}%</span></div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pCel}%;background:${d.color};"></div></div>
+      </div>
+      ${d.bono>0?`<div class="bono-badge vis">🎉 ¡META SIM alcanzada! Bono L. 10,000.00</div>`:''}
+      <div style="padding:0 12px 10px;">
+        <div style="background:#f8fafc;border-radius:10px;border:1.5px solid #e8edf3;padding:10px 12px;">
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">NECESARIO PARA LLEGAR A META</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="text-align:center;background:#fff;border-radius:8px;padding:8px;border:1px solid #eee;">
+              <div style="font-size:10px;color:#999;margin-bottom:2px;">SIM por día</div>
+              <div style="font-size:20px;font-weight:700;color:${d.sim>=META_SIM?'#1D9E75':d.color};">${d.sim>=META_SIM?'✓':calcDia(META_SIM-d.sim)}</div>
+              <div style="font-size:10px;color:#aaa;margin-top:1px;">${d.sim>=META_SIM?'¡Meta lograda!':'Faltan '+(META_SIM-d.sim)+' SIM'}</div>
+            </div>
+            <div style="text-align:center;background:#fff;border-radius:8px;padding:8px;border:1px solid #eee;">
+              <div style="font-size:10px;color:#999;margin-bottom:2px;">Cel. por día</div>
+              <div style="font-size:20px;font-weight:700;color:${d.cel>=META_CEL?'#1D9E75':d.color};">${d.cel>=META_CEL?'✓':calcDia(META_CEL-d.cel)}</div>
+              <div style="font-size:10px;color:#aaa;margin-top:1px;">${d.cel>=META_CEL?'¡Meta lograda!':'Faltan '+(META_CEL-d.cel)+' cel.'}</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#777;text-align:center;">${diasHabilesRestantes()} días hábiles restantes en el mes</div>
+        </div>
+      </div>
+      <div class="total-destacado" style="background:${d.color};">
+        <div><div class="td-label">TOTAL GANADO</div><div class="td-value">${fmt(d.total)}</div></div>
+        <div class="td-right"><div class="td-sub">SIM · Cel · Port · Posp</div><div class="td-breakdown">${fmtS(d.comSim)} · ${fmtS(d.comCel)} · ${fmtS(d.comPort)} · ${fmtS(d.comPosp)}</div></div>
+      </div>
+      <div style="padding:10px 12px 12px;">
+        <button class="add-venta-btn" onclick="abrirModal(${d.i})">+ Agregar venta para ${d.nombre.split(' ')[0]}</button>
+      </div>
+    </div>`;
+  });
+
+  const ordenados = [...datos].sort((a,b)=>b.total-a.total);
+  document.getElementById('ranking-list').innerHTML = ordenados.map((d,r)=>`
+    <div class="rank-item">
+      <span class="rank-num">${MEDALLAS[r]}</span>
+      <span class="rank-dot" style="background:${d.color};"></span>
+      <div class="rank-info"><div class="rank-name">${d.nombre}</div><div class="rank-detail">${d.sim} SIM · ${d.cel} cel${d.bono>0?' · Bono ✓':''}</div></div>
+      <span class="rank-total" style="color:${d.color};">${fmt(d.total)}</span>
+    </div>`).join('');
+
+  const tSim=datos.reduce((s,d)=>s+d.sim,0), tCel=datos.reduce((s,d)=>s+d.cel,0);
+  const tComSim=datos.reduce((s,d)=>s+d.comSim,0), tBonos=datos.reduce((s,d)=>s+d.bono,0), tComCel=datos.reduce((s,d)=>s+d.comCel,0);
+  const tComPort = datos.reduce((s,d)=>s+d.comPort,0);
+  const tComPosp = datos.reduce((s,d)=>s+d.comPosp,0);
+  document.getElementById('t-sim').textContent=tSim+' / '+(VENDEDORAS.length*META_SIM);
+  document.getElementById('t-cel').textContent=tCel+' / '+(VENDEDORAS.length*META_CEL);
+  document.getElementById('t-comsim').textContent=fmt(tComSim);
+  document.getElementById('t-bonos').textContent=fmt(tBonos);
+  document.getElementById('t-comcel').textContent=fmt(tComCel);
+  document.getElementById('t-comport').textContent=fmt(tComPort);
+  document.getElementById('t-composp').textContent=fmt(tComPosp);
+  document.getElementById('t-total').textContent=fmt(tComSim+tBonos+tComCel+tComPort+tComPosp);
+}
+
+function renderHistorial() {
+  const reportes = getReportes().slice().reverse();
+  const list = document.getElementById('historial-list');
+  if (!reportes.length) { list.innerHTML='<div class="no-data">No hay registros aún</div>'; return; }
+  list.innerHTML = reportes.map(r => {
+    const v = VENDEDORAS[r.vendedoraIdx];
+    const com = (r.sim*COM_SIM)+(r.cel*(r.comCelUnit||COM_CEL_POR_CODIGO[r.vendedoraIdx]||150));
+    return `<div class="historial-item">
+      <div><div class="hist-name" style="color:${v.color};">${v.nombre}</div><div class="hist-date">${r.fecha} ${r.hora}</div></div>
+      <div><div class="hist-vals">${r.sim} SIM · ${r.cel} cel</div><div class="hist-monto" style="color:${v.color};">${fmt(com)}</div></div>
+      <button class="hist-delete" onclick="borrar(${r.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function borrar(id) {
+  if (!confirm('¿Borrar este registro?')) return;
+  saveReportes(getReportes().filter(r=>r.id!==id));
+  renderHistorial(); renderPanel();
+}
+function limpiarTodo() {
+  if (!confirm('¿Borrar TODOS los registros?')) return;
+  saveReportes([]); renderHistorial(); renderPanel();
+}
+function filtrar() {
+  const q = document.getElementById('buscador').value.toLowerCase().trim();
+  document.getElementById('btn-clear').classList.toggle('vis', q.length>0);
+  document.querySelectorAll('#panel-cards .vendedora-card').forEach(c => {
+    c.classList.toggle('hidden', !c.dataset.search.includes(q));
+  });
+}
+function abrirModal(idx) {
+  document.getElementById('modal-overlay').classList.add('vis');
+  document.getElementById('modal-vendedora').value = idx !== undefined ? idx : '';
+  document.getElementById('msim').value = 0;
+  document.getElementById('mcel').value = 0;
+  document.getElementById('mport').value = 0;
+  document.getElementById('mposp').value = 0;
+  actualizarModalInfo();
+}
+
+function cerrarModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('vis');
+  }
+}
+
+function stepModal(id, d) {
+  const el = document.getElementById(id);
+  el.value = Math.max(0, Math.min(50, (parseInt(el.value)||0)+d));
+}
+
+function actualizarModalInfo() {
+  const vi = document.getElementById('modal-vendedora').value;
+  if (vi === '') { document.getElementById('modal-vendedora-info').textContent = 'Selecciona vendedora'; return; }
+  const v = VENDEDORAS[parseInt(vi)];
+  const com = COM_CEL_POR_CODIGO[parseInt(vi)];
+  document.getElementById('modal-vendedora-info').textContent = v.nombre + ' — Cód. ' + v.codigo;
+  document.getElementById('modal-cel-sub').textContent = 'L. '+com+'.00 por celular';
+  document.getElementById('modal-posp-sub').textContent = 'L. '+COM_POSP_POR_CODIGO[parseInt(vi)]+'.00 por pospago';
+}
+
+function guardarVentaManual() {
+  const vi = document.getElementById('modal-vendedora').value;
+  const sim = parseInt(document.getElementById('msim').value)||0;
+  const cel = parseInt(document.getElementById('mcel').value)||0;
+  if (vi === '') { alert('Selecciona una vendedora'); return; }
+  if (sim === 0 && cel === 0) { alert('Ingresa al menos una venta'); return; }
+  const comCelUnit = COM_CEL_POR_CODIGO[parseInt(vi)];
+  const port = parseInt(document.getElementById('mport').value)||0;
+  const posp = parseInt(document.getElementById('mposp').value)||0;
+  const comPospUnit = COM_POSP_POR_CODIGO[parseInt(vi)];
+  const reportes = getReportes();
+  reportes.push({
+    id: Date.now(),
+    vendedoraIdx: parseInt(vi),
+    sim, cel, port, posp,
+    comCelUnit, comPospUnit,
+    manual: true,
+    fecha: new Date().toLocaleDateString('es-HN'),
+    hora: new Date().toLocaleTimeString('es-HN',{hour:'2-digit',minute:'2-digit'})
+  });
+  saveReportes(reportes);
+
+  // Enviar a Google Sheets
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fecha: reportes[reportes.length-1].fecha,
+      hora: reportes[reportes.length-1].hora,
+      vendedora: VENDEDORAS[parseInt(vi)].nombre,
+      codigo: VENDEDORAS[parseInt(vi)].codigo,
+      sim: sim,
+      port: port,
+      posp: posp,
+      cel: cel,
+      celulares: '',
+      comTotal: (sim*COM_SIM) + (port*COM_PORT) + (posp*comPospUnit) + (cel*comCelUnit),
+      manual: true
+    })
+  }).catch(e => console.log('Error:', e));
+
+  document.getElementById('modal-overlay').classList.remove('vis');
+  renderPanel();
+}
+
+function limpiarBusq() { document.getElementById('buscador').value=''; filtrar(); }
+
+renderPanel();
+</script>
+<!-- MODAL AGREGAR VENTA -->
+<div class="modal-overlay" id="modal-overlay" onclick="cerrarModal(event)">
+  <div class="modal-box">
+    <div class="modal-title">AGREGAR VENTA MANUAL</div>
+    <div class="modal-sub" id="modal-vendedora-info">Selecciona vendedora</div>
+
+    <label class="modal-label">Vendedora</label>
+    <select class="modal-select" id="modal-vendedora" onchange="actualizarModalInfo()">
+      <option value="">-- Selecciona --</option>
+      <option value="0">Mall (54521)</option>
+      <option value="1">Eureka (54551)</option>
+      <option value="2">Asoc (41902)</option>
+      <option value="3">Asoc Src (42300)</option>
+    </select>
+
+    <label class="modal-label">SIM VENDIDAS</label>
+    <div class="modal-stepper-row">
+      <div><div class="modal-stepper-label">Cantidad SIM</div><div class="modal-stepper-sub">L. 10.00 por SIM</div></div>
+      <div style="display:flex;">
+        <button class="btn-step" onclick="stepModal('msim',-1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:8px 0 0 8px;cursor:pointer;color:#333;">−</button>
+        <input type="number" id="msim" value="0" min="0" max="50" style="width:48px;height:36px;border:1.5px solid #dde3ec;border-left:none;border-right:none;font-size:16px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield;">
+        <button class="btn-step" onclick="stepModal('msim',1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:0 8px 8px 0;cursor:pointer;color:#333;">+</button>
+      </div>
+    </div>
+
+    <label class="modal-label">CELULARES vendidos</label>
+    <div class="modal-stepper-row">
+      <div><div class="modal-stepper-label">Cantidad celulares</div><div class="modal-stepper-sub" id="modal-cel-sub">L. 150.00 por celular</div></div>
+      <div style="display:flex;">
+        <button class="btn-step" onclick="stepModal('mcel',-1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:8px 0 0 8px;cursor:pointer;color:#333;">−</button>
+        <input type="number" id="mcel" value="0" min="0" max="10" style="width:48px;height:36px;border:1.5px solid #dde3ec;border-left:none;border-right:none;font-size:16px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield;">
+        <button class="btn-step" onclick="stepModal('mcel',1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:0 8px 8px 0;cursor:pointer;color:#333;">+</button>
+      </div>
+    </div>
+
+    <label class="modal-label">PORTABILIDAD</label>
+    <div class="modal-stepper-row">
+      <div><div class="modal-stepper-label">Cantidad portabilidad</div><div class="modal-stepper-sub">L. 50.00 c/u</div></div>
+      <div style="display:flex;">
+        <button onclick="stepModal('mport',-1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:8px 0 0 8px;cursor:pointer;color:#333;">−</button>
+        <input type="number" id="mport" value="0" min="0" max="50" style="width:48px;height:36px;border:1.5px solid #dde3ec;border-left:none;border-right:none;font-size:16px;font-weight:700;text-align:center;outline:none;">
+        <button onclick="stepModal('mport',1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:0 8px 8px 0;cursor:pointer;color:#333;">+</button>
+      </div>
+    </div>
+
+    <label class="modal-label">POSPAGO</label>
+    <div class="modal-stepper-row">
+      <div><div class="modal-stepper-label">Cantidad pospago</div><div class="modal-stepper-sub" id="modal-posp-sub">L. 300.00 c/u</div></div>
+      <div style="display:flex;">
+        <button onclick="stepModal('mposp',-1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:8px 0 0 8px;cursor:pointer;color:#333;">−</button>
+        <input type="number" id="mposp" value="0" min="0" max="50" style="width:48px;height:36px;border:1.5px solid #dde3ec;border-left:none;border-right:none;font-size:16px;font-weight:700;text-align:center;outline:none;">
+        <button onclick="stepModal('mposp',1)" style="width:36px;height:36px;border:1.5px solid #dde3ec;background:#fff;font-size:22px;border-radius:0 8px 8px 0;cursor:pointer;color:#333;">+</button>
+      </div>
+    </div>
+
+    <div class="modal-btn-row">
+      <button class="modal-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="modal-submit" onclick="guardarVentaManual()">Guardar venta ✓</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
